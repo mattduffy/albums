@@ -23,7 +23,7 @@
   "scripts": {
     "testx": "DEBUG=* DOTENV_CONFIG_DEBUG=true DOTENV_CONFIG_PATH=test/test.env DOTENV_CONFIG_PROCESS_ENV=testEnv node --test --require dotenv/config test/test.js",
     "lint": "eslint --",
-    "test": "DEBUG=* node --test test/test.js"
+    "test": "DEBUG=* node --test test/test.js test/album-files.test.js"
   },
   "devDependencies": {
     "eslint": "8.57.1",

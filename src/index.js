@@ -36,6 +36,24 @@ const PORTRAIT_MED = '400x400'
 const PORTRAIT_SML = '350x350'
 const THUMBNAIL = '133x133'
 
+// Only exclude output names that have a corresponding source in this directory.
+// A standalone file named e.g. "trip_900x900.jpg" may itself be an original.
+function sourceImages(files) {
+  const generated = new Set()
+  const sizes = new Set([
+    LANDSCAPE_BIG, LANDSCAPE_MED, LANDSCAPE_SML,
+    PORTRAIT_BIG, PORTRAIT_MED, PORTRAIT_SML,
+  ])
+  files.forEach((file) => {
+    const { name, ext } = path.parse(file)
+    sizes.forEach((size) => generated.add(`${name}_${size}.jpg`))
+    generated.add(`${name}_thumbnail.jpg`)
+    // Embedded EXIF thumbnails use the original extension.
+    generated.add(`${name}_thumbnail${ext}`)
+  })
+  return files.filter((file) => !generated.has(file))
+}
+
 /**
  * A class to model the shape a properties of an album of items, usually photos.
  * @summary A class to model the shape a properties of an album of items, usually photos.
@@ -254,7 +272,7 @@ class Album {
       if (this.#images.length > 0) {
         this._numberOfImages = this.#images.length
       } else {
-        this.#images = await fs.readdir(this.#albumDir)
+        this.#images = sourceImages(await fs.readdir(this.#albumDir))
         this._numberOfImages = this.#images.length
       }
     } catch (e) {
